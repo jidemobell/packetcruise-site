@@ -466,17 +466,54 @@ function markRoute(hash) {
 function renderHome() {
   main.innerHTML = "";
   const wrap = document.createElement("div");
-  wrap.className = "wrap";
+  wrap.className = "wrap home-wrap";
 
   const hero = document.createElement("div");
   hero.className = "hero";
   hero.innerHTML = `
-    <div class="eyebrow">From a hub to a terabit fabric</div>
-    <h1>Everything a switch does,<br>and the wall it <em>cannot</em> cross.</h1>
-    <p>Thirty-seven steps from the voltage on a wire to a bufferless optical fabric.
-       Each section exists because the one before it failed at something.
-       The last seventeen are the edge — the bench where you test it, prior art, and the commons beyond.</p>
-    <p class="hero-hub-line">New here? <a href="#/tools">See the PacketCruise toolkit</a> — learn the path, try experiments in Studio, or run GNS3 labs in Bench.</p>`;
+    <div class="hero-copy">
+      <div class="eyebrow">From a hub to a terabit fabric</div>
+      <h1>Everything a switch does,<br>and the wall it <em>cannot</em> cross.</h1>
+      <p>Thirty-seven steps from the voltage on a wire to a bufferless optical fabric.
+         Each section exists because the one before it failed at something.
+         The last seventeen are the edge — the bench where you test it, prior art, and the commons beyond.</p>
+      <p class="hero-hub-line">New here? <a href="#/tools">See the PacketCruise toolkit</a> — learn the path, try experiments in Studio, or run GNS3 labs in Bench.</p>
+    </div>
+    <div class="hero-problems" aria-label="The two problems">
+      <div class="hp-label"><span>Two problems</span><span>01 — 02</span></div>
+      <a class="hp-item hp-switch" href="#/l/switch" title="Lesson 6 · What a switch actually does">
+        <span class="hp-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="13" y="16" width="38" height="32" rx="8"/>
+            <path d="M7 24h6M7 32h6M7 40h6M51 24h6M51 32h6M51 40h6"/>
+            <path d="M21 24h21M35 19l7 5-7 5"/>
+            <path d="M43 40H22M29 35l-7 5 7 5"/>
+          </svg>
+        </span>
+        <span class="hp-copy">
+          <span class="hp-kicker">01 · the switch</span>
+          <span class="hp-title">Everything a switch does</span>
+          <span class="hp-sub">decide · learn · forward · flood</span>
+        </span>
+        <span class="hp-go" aria-hidden="true">→</span>
+      </a>
+      <a class="hp-item hp-wall" href="#/l/walls" title="Lesson 21 · The three walls">
+        <span class="hp-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="25" y="13" width="30" height="38" rx="4"/>
+            <path d="M25 25h30M25 38h30M36 13v12M46 13v12M31 25v13M41 25v13M50 25v13M36 38v13M46 38v13"/>
+            <circle cx="9" cy="32" r="3.2" fill="currentColor" stroke="none"/>
+            <path d="M14 32h7M18 27l5 5-5 5M21 23l3-3M21 41l3 3"/>
+          </svg>
+        </span>
+        <span class="hp-copy">
+          <span class="hp-kicker">02 · the wall</span>
+          <span class="hp-title">The wall it cannot cross</span>
+          <span class="hp-sub">energy · packet rate · memory</span>
+        </span>
+        <span class="hp-go" aria-hidden="true">→</span>
+      </a>
+    </div>`;
 
   const toolsSection = document.createElement("div");
   toolsSection.innerHTML = homeToolsHtml();

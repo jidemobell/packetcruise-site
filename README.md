@@ -55,6 +55,27 @@ vercel            # from this folder; no build command needed
 `vercel.json` is already set up with `cleanUrls`. Routing is hash-based, so no rewrites are
 required.
 
+### Domains
+
+| Host | Serves |
+|---|---|
+| `www.packetcruise.com` | This repository — Learn, Tools hub and Notes |
+| `packetcruise.com` | `301` redirect to `https://www.packetcruise.com` |
+| `studio.packetcruise.com` | PacketCruise Studio (browser app) |
+| `github.com/jidemobell/packetcruise-bench` | PacketCruise Bench source (early preview, no installer yet) |
+
+Studio currently occupies the apex, so cut over in this order:
+
+1. Add **`studio.packetcruise.com`** as a custom domain on Studio's existing Cloudflare Pages
+   project and wait for TLS to become active.
+2. Deploy this repository on Vercel (root = repo root, no build command, output = `.`) or as a new
+   Cloudflare Pages project, then attach `www.packetcruise.com` and `packetcruise.com`.
+3. Remove the apex/`www` domains from the Studio project and enable the apex → `www` redirect on
+   the main site.
+4. Make `packetcruise-bench` public and keep its README marked “source only”.
+
+The Studio destination is configured in one place: `STUDIO_URL` in `src/hub.js`.
+
 ---
 
 ## The path

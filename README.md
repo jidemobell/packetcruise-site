@@ -1,10 +1,32 @@
 # Packet Cruise
 
-**From a hub to a terabit fabric — 32 lessons, each one the reason the next exists.**
+**From a hub to a terabit fabric — 37 lessons, each one the reason the next exists.**
 
 An interactive study path for network engineering that starts with the voltage on a wire, ends
 at a bufferless scheduled 1.6 Tb/s optical fabric, and finishes on a bench where you test
 whether the idea survives the arithmetic. No framework, no dependencies, no build step.
+
+---
+
+## The PacketCruise hub
+
+This site is the front door for the PacketCruise ecosystem:
+
+| Route | What it is |
+|---|---|
+| `#/` | **Learn** — the 37-lesson visual path, with labs and interactive figures |
+| `#/tools` | **Tools hub** — compares Learn, Studio and Bench and how they fit together |
+| `#/blog` | **Notes** — tutorials and build notes; the first is [A broadcast storm kills a gigabit link in 51 microseconds](#/blog/broadcast-storm) |
+| `#/setup` | Lab setup guide (Tier 0–2 tooling) |
+
+External destinations (configured in `src/hub.js`):
+
+- **Studio** — [studio.packetcruise.com](https://studio.packetcruise.com), the browser app for quick experiments.
+- **Bench** — [github.com/jidemobell/packetcruise-bench](https://github.com/jidemobell/packetcruise-bench), the native macOS GNS3 companion. **Early preview, source only** — no installer yet; requires your own GNS3.app and licensed images.
+
+The topbar links to Tools, Notes, Studio and Bench; the same links live in the sidebar for narrow screens.
+The blog is part of this site on purpose: notes are self-contained pages under `#/blog/<id>` so the
+main domain owns the canonical copy instead of scattering content across subdomains.
 
 ---
 
@@ -40,12 +62,14 @@ required.
 | Part | Lessons | What it establishes |
 |---|---|---|
 | **I — The Wire** | 1–5 | Signals, the hub and its collision point, connectors and media, line coding and FEC, the Ethernet frame |
-| **II — The Switch** | 5–7 | Learn / forward / flood / filter, the CAM table, why the OSI model exists |
+| **II — The Switch** | 6–8 | Learn / forward / flood / filter, the CAM table, why the OSI model exists |
 | **II½ — Inside the box** | 9–10 | The crossbar and head-of-line blocking, queueing theory |
 | **III — Intent** | 11–13 | Unicast / multicast / broadcast, what payloads need, encapsulation |
-| **IV — Scale** | 14–19 | VLANs, routers, routing protocols (RIP/OSPF/EIGRP/IS-IS), internet routing, DNS, NAT |
-| **V — The Edge** | 19–24 | The three walls, the widening estate, the bufferless fabric, the preamble, open problems, how to explore |
-| **VI — The Bench** | 25–28 | Close the budget, run a scheduler, kill tests, the scoreboard |
+| **IV — Scale** | 14–20 | VLANs, routers, routing protocols (RIP/OSPF/EIGRP/IS-IS), internet routing, DNS, NAT, one request across the Atlantic |
+| **V — The Edge** | 21–26 | The three walls, the widening estate, the bufferless fabric, the preamble, open problems, how to explore |
+| **VI — The Bench** | 27–30 | Close the budget, run a scheduler, kill tests, the scoreboard |
+| **VII — Prior Art** | 31–33 | The graveyard, today's competitors, where your novelty actually is |
+| **VIII — The Commons** | 34–37 | Between networks: peering economics, routing trust (RPKI), the edge queue (bufferbloat/AQM), public internet measurement |
 
 The connective tissue is causal. Each part carries a `because` clause, and the switch lesson
 contains a `problem → device` chain where every device's *leaves* line is the specification for
@@ -68,8 +92,12 @@ project/
     ├── styles.css        design system + widget styles
     ├── main.js           hash router, sidebar, progress, block renderer
     ├── dom.js            shared 12-line element helper
+    ├── hub.js            ecosystem links + tools data (Learn, Studio, Bench)
+    ├── blog.js           Notes posts (first: broadcast-storm tutorial)
     ├── widgets.js        interactive diagrams (registry + physics/switch widgets)
     ├── widgets-vis.js    Part I–IV visuals (waveform, duplex, CAM, VLAN, LPM, DNS, NAT)
+    ├── widgets-journey.js  transatlantic journey (drag the packet, city pins, fibre vs GEO)
+    ├── widgets-research.js interdomain widgets (peering, RPKI, edge queue, vantage points)
     ├── widgets-labs.js   visuals for the labs (counters, hex layers, netem, AS path)
     ├── widgets-bench.js  bench widgets (fabric, FEC, queueing, budget, scheduler, kill tests, prior art)
     └── lessons/
@@ -80,7 +108,9 @@ project/
         ├── intent.js     Part III
         ├── scale.js      Part IV
         ├── edge.js       Part V
-        └── bench.js      Part VI
+        ├── bench.js      Part VI
+        ├── prior.js      Part VII
+        └── commons.js    Part VIII
 ```
 
 Progress is stored in `localStorage` under `packetcruise.progress.v1`. Checklist state is
@@ -123,7 +153,7 @@ Registered in `WIDGETS` (`src/widgets.js` merges `BENCH_WIDGETS` from `src/widge
 
 `hubSwitch` · `waveform` · `duplex` · `media` · `lightpath` · `frame` · `vlanTag` · `camTable` · `camLookup` ·
 `osi` · `problemChain` · `addressModes` · `encaps` · `lpm` · `dnsTree` · `natRewrite` · `preambleScale` · `qos` · `radix` · `domains` · `collisionCounters` · `hexLayers` · `netemDelay` · `asPath` · `captureFrame` · `readCapture` · `topo` · `phyChain` · `crossbar` · `igmpJoin` · `loopStorm` · `countToInfinity` ·
-`walls` · `slots` · `checklist` · `fabric` · `fec` · `queuing` · `budget` · `scheduler` ·
+`walls` · `slots` · `checklist` · `journey` · `peering` · `rpkiCheck` · `edgeQueue` · `vantage` · `fabric` · `fec` · `queuing` · `budget` · `scheduler` ·
 `killtests` · `prior`
 
 To add one, export a function that returns an `HTMLElement` and register it.
@@ -140,7 +170,7 @@ Never hardcode a lesson number. Use the token form, which resolves at render tim
 
 ## Labs
 
-Twelve lessons ship a **terminal lab**: a **Before you start** box listing what to install,
+Seventeen lessons ship a **terminal lab**: a **Before you start** box listing what to install,
 real commands with copy buttons, expected output, and a caveat. The full toolkit guide lives at
 `#/setup` (also linked from the sidebar and from every lab header).
 
@@ -161,6 +191,10 @@ generated index of every lab and what it needs.
 | Which network carries your packets | 16 | nothing |
 | Walk the DNS tree | 17 | nothing |
 | Prove you are behind NAT | 18 | nothing |
+| Read real AS paths from a public looking glass | 34 | nothing |
+| Check a route's RPKI status yourself | 35 | nothing |
+| Measure bufferbloat on your own connection | 36 | nothing |
+| Measure a prefix's visibility from public data | 37 | nothing |
 
 | Tier | Tooling | What it shows |
 |---|---|---|
@@ -177,7 +211,7 @@ any concept in this course.
 ## Design notes
 
 - **Zero dependencies.** No build, no `node_modules`, no framework.
-- **One live visual per lesson** — 42 of them, spread across all seven parts. Static diagrams where a diagram is enough;
+- **One live visual per lesson** — 52 of them, spread across all eight parts. Static diagrams where a diagram is enough;
   interaction where a concept only lands by moving it.
 - **Every number is stated and computable.** 2.38 Gpps, 9.5 %, 152 Gb/s, 200 m of fibre per
   microsecond, ρ²/2(1−ρ). The bench exists so a reader can reproduce the arithmetic instead of

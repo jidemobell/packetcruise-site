@@ -6,6 +6,7 @@ import scale from "./scale.js";
 import edge from "./edge.js";
 import bench from "./bench.js";
 import prior from "./prior.js";
+import commons from "./commons.js";
 
 // `because` is the reason the NEXT part exists — it is printed between cards.
 export const parts = [
@@ -17,7 +18,7 @@ export const parts = [
     because: "a decision needs somewhere to happen before it can be made fast" },
   { id: "intent", num: "III",  title: "Intent",          blurb: "Who listens, what we carry",
     because: "a decision needs an intent before it can be prioritised" },
-  { id: "scale",  num: "IV",   title: "Scale",           blurb: "VLAN, router, routing, internet, NAT",
+  { id: "scale",  num: "IV",   title: "Scale",           blurb: "VLAN, router, routing, internet, NAT, journey",
     because: "one domain cannot hold the estate before it needs boundaries" },
   { id: "edge",   num: "V",    title: "The Edge",        blurb: "The walls, and what comes next",
     because: "the estate cannot keep widening before the physics says no" },
@@ -25,9 +26,11 @@ export const parts = [
     because: "a claim needs a number before it can be defended" },
   { id: "prior",  num: "VII",  title: "Prior Art",       blurb: "The graveyard, the competition, your delta",
     because: "a number means nothing until you know who already published it" },
+  { id: "commons", num: "VIII", title: "The Commons",     blurb: "Peering, trust, edge queues, measurement",
+    because: "a result needs a live problem before it can change anything" },
 ];
 
-const all = [...wire, ...sw, ...box, ...intent, ...scale, ...edge, ...bench, ...prior];
+const all = [...wire, ...sw, ...box, ...intent, ...scale, ...edge, ...bench, ...prior, ...commons];
 
 export const lessons = all.map((l, i) => ({
   ...l,

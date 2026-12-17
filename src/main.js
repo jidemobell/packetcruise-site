@@ -1,6 +1,10 @@
 import { parts, lessons, byId, firstOfPart } from "./lessons/index.js";
 import { SETUP_DOC } from "./setup.js";
 import { WIDGETS } from "./widgets.js";
+import { TOOLS, STUDIO_URL, BENCH_URL } from "./hub.js";
+import { BLOG_POSTS } from "./blog.js";
+
+const BLOG_BY_ID = Object.fromEntries(BLOG_POSTS.map((post) => [post.id, post]));
 
 const app = document.getElementById("app");
 const KEY = "packetcruise.progress.v1";
@@ -22,6 +26,12 @@ topbar.innerHTML = `
     <span class="brand-mark"></span>
     <span class="brand-name">PACKET <b>CRUISE</b></span>
   </a>
+  <nav class="top-links" aria-label="PacketCruise">
+    <a class="top-link" data-route="tools" href="#/tools">Tools</a>
+    <a class="top-link" data-route="blog" href="#/blog">Notes</a>
+    <a class="top-link top-ext" href="${STUDIO_URL}" target="_blank" rel="noopener">Studio <span aria-hidden="true">↗</span></a>
+    <a class="top-link top-ext" href="${BENCH_URL}" target="_blank" rel="noopener">Bench <span aria-hidden="true">↗</span></a>
+  </nav>
   <button class="search-trigger" id="searchBtn" aria-label="Search lessons">
     <span>Search</span><kbd>⌘K</kbd>
   </button>
@@ -76,6 +86,14 @@ function renderSidebar(activeId) {
   setupLink.href = "#/setup";
   setupLink.innerHTML = `<span class="sb-num">⌘</span><span>Lab setup guide</span>`;
   sidebar.append(setupLink);
+  const hubBlock = document.createElement("div");
+  hubBlock.className = "sb-hub";
+  hubBlock.innerHTML = `
+    <a class="sb-link sb-hub-link" data-route="tools" href="#/tools"><span class="sb-num">◇</span><span>Tools hub</span></a>
+    <a class="sb-link sb-hub-link" data-route="blog" href="#/blog"><span class="sb-num">✎</span><span>Notes</span></a>
+    <a class="sb-link sb-hub-link" href="${STUDIO_URL}" target="_blank" rel="noopener"><span class="sb-num">↗</span><span>Studio</span></a>
+    <a class="sb-link sb-hub-link" href="${BENCH_URL}" target="_blank" rel="noopener"><span class="sb-num">↗</span><span>Bench</span></a>`;
+  sidebar.append(hubBlock);
   for (const part of parts) {
     const block = document.createElement("div");
     block.className = "sb-part";
@@ -237,6 +255,213 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* ---------------- tools hub & notes ---------------- */
+function toolCardHtml(tool) {
+  const attrs = tool.external ? ' target="_blank" rel="noopener"' : "";
+  const arrow = tool.external ? "↗" : "→";
+  return `
+    <a class="tool-card tool-${tool.id}" href="${tool.href}"${attrs}>
+      <div class="tool-top">
+        <span class="tool-kicker">${tool.kicker}</span>
+        <span class="tool-status">${tool.status}</span>
+      </div>
+      <h3>${tool.name}</h3>
+      <p class="tool-tagline">${tool.tagline}</p>
+      <p class="tool-body">${tool.body}</p>
+      <div class="tool-chips">${tool.chips.map((c) => `<span>${c}</span>`).join("")}</div>
+      <span class="tool-cta">${tool.cta} <span aria-hidden="true">${arrow}</span></span>
+    </a>`;
+}
+
+function homeToolsHtml() {
+  return `
+    <section class="home-tools" aria-label="PacketCruise tools">
+      <div class="section-head">
+        <div class="eyebrow">The PacketCruise toolkit</div>
+        <a class="section-more" href="#/tools">Compare the tools →</a>
+      </div>
+      <div class="tool-grid">${TOOLS.map(toolCardHtml).join("")}</div>
+      <p class="home-flow"><b>Learn</b> the mechanism → <b>try</b> the numbers in Studio → <b>build</b> the real lab in Bench.</p>
+    </section>`;
+}
+
+function homeNotesHtml() {
+  if (!BLOG_POSTS.length) return "";
+  const post = BLOG_POSTS[0];
+  return `
+    <section class="home-notes" aria-label="Latest note">
+      <div class="section-head">
+        <div class="eyebrow">From the notes</div>
+        <a class="section-more" href="#/blog">All notes →</a>
+      </div>
+      <a class="post-teaser" href="#/blog/${post.id}">
+        <div class="post-teaser-meta"><span>${post.kind}</span><span>·</span><span>${post.dateLabel}</span><span>·</span><span>${post.readTime}</span></div>
+        <h3>${post.title}</h3>
+        <p>${post.excerpt}</p>
+        <span class="post-teaser-go">Read the note →</span>
+      </a>
+    </section>`;
+}
+
+function renderTools() {
+  main.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "wrap wrap-wide";
+  const head = document.createElement("div");
+  head.className = "lesson-head tools-head";
+  head.innerHTML = `
+    <div class="crumb"><span>PacketCruise</span><span>·</span><b>Tools</b></div>
+    <h1>Learn it. Try it. <em>Lab it.</em></h1>
+    <p class="lesson-sub">PacketCruise is a small ecosystem for understanding networks: a learning path for the
+      why, a browser Studio for quick experiments, and Bench for running real GNS3 labs on macOS.</p>`;
+  wrap.append(head);
+
+  const grid = document.createElement("div");
+  grid.className = "tool-grid tool-grid-page";
+  grid.innerHTML = TOOLS.map(toolCardHtml).join("");
+  wrap.append(grid);
+
+  const flow = document.createElement("section");
+  flow.className = "tool-flow";
+  const steps = [
+    {
+      n: "01",
+      title: "Learn the mechanism",
+      body: "Start with the lesson and its visual — why the device exists, what the header cannot carry, where the queue forms. Each part is the reason the next one exists.",
+      href: "#/l/signals",
+      cta: "Open the learning path →",
+      external: false,
+    },
+    {
+      n: "02",
+      title: "Try the numbers in Studio",
+      body: "No install, no licence, no cabling. Change a knob and watch the curve, the packet or the clock answer. It is the fastest way from “I think” to “I can see it”.",
+      href: STUDIO_URL,
+      cta: "Open studio.packetcruise.com ↗",
+      external: true,
+    },
+    {
+      n: "03",
+      title: "Build the lab in Bench",
+      body: "When you want real device CLIs, real topologies and your own licensed IOS images, Bench runs GNS3 on your Mac with a native window, a working Web console and an Image Library.",
+      href: BENCH_URL,
+      cta: "Open the Bench repo on GitHub ↗",
+      external: true,
+    },
+  ];
+  flow.innerHTML =
+    `<div class="section-head"><div class="eyebrow">How they fit together</div></div><div class="flow-grid">` +
+    steps
+      .map(
+        (s) => `<div class="flow-step">
+          <span class="flow-num">${s.n}</span>
+          <h3>${s.title}</h3>
+          <p>${s.body}</p>
+          <a class="flow-link" href="${s.href}"${s.external ? ' target="_blank" rel="noopener"' : ""}>${s.cta}</a>
+        </div>`
+      )
+      .join("") +
+    `</div>`;
+  wrap.append(flow);
+
+  const note = document.createElement("div");
+  note.className = "tools-note";
+  note.innerHTML = `
+    <div><span class="tn-k">Studio</span><span class="tn-v">Browser app · ${STUDIO_URL.replace(/^https:\/\//, "")}</span></div>
+    <div><span class="tn-k">Bench</span><span class="tn-v">macOS · early preview, source only — no installer yet · requires your own GNS3.app and licensed images</span></div>
+    <div><span class="tn-k">This site</span><span class="tn-v">PacketCruise Learn · ${lessons.length} lessons, 8 parts, notes and experiments</span></div>`;
+  wrap.append(note);
+  main.append(wrap);
+  document.title = "Tools · PacketCruise";
+}
+
+function renderBlogIndex() {
+  main.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "wrap";
+  const head = document.createElement("div");
+  head.className = "lesson-head";
+  head.innerHTML = `
+    <div class="crumb"><span>PacketCruise</span><span>·</span><b>Notes</b></div>
+    <h1>Notes from the bench</h1>
+    <p class="lesson-sub">Tutorials and field notes from building PacketCruise — networking ideas worked out
+      with arithmetic, code and experiments you can try.</p>`;
+  wrap.append(head);
+
+  const list = document.createElement("div");
+  list.className = "post-list";
+  list.innerHTML = BLOG_POSTS.map(
+    (post) => `
+      <a class="post-card" href="#/blog/${post.id}">
+        <div class="post-meta"><span>${post.kind}</span><span>·</span><span>${post.dateLabel}</span><span>·</span><span>${post.readTime}</span></div>
+        <h2>${post.title}</h2>
+        <p>${post.excerpt}</p>
+        <div class="post-card-foot">
+          <div class="post-tags">${post.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+          <span class="post-read">Read the note →</span>
+        </div>
+      </a>`
+  ).join("");
+  wrap.append(list);
+  main.append(wrap);
+  document.title = "Notes · PacketCruise";
+}
+
+function renderBlogPost(post) {
+  main.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "wrap";
+  const head = document.createElement("div");
+  head.className = "lesson-head post-head";
+  head.innerHTML = `
+    <div class="crumb"><a href="#/blog">Notes</a><span>·</span><b>${post.kind}</b></div>
+    <h1>${post.title}</h1>
+    <p class="lesson-sub">${post.subtitle}</p>
+    <div class="post-meta"><span>${post.dateLabel}</span><span>·</span><span>${post.readTime}</span><span>·</span><span>PacketCruise</span></div>`;
+  wrap.append(head);
+
+  const body = document.createElement("article");
+  body.className = "post-body";
+  body.innerHTML = post.body;
+  wrap.append(body);
+
+  const tags = document.createElement("div");
+  tags.className = "post-tags post-tags-bottom";
+  tags.innerHTML = post.tags.map((t) => `<span>${t}</span>`).join("");
+  wrap.append(tags);
+
+  const related = (post.related || []).map((id) => byId[id]).filter(Boolean);
+  const next = document.createElement("div");
+  next.className = "post-next";
+  next.innerHTML =
+    (related.length
+      ? `<div class="post-next-col"><span class="pn-k">Go deeper</span>${related
+          .map((l) => `<a class="pn-link" href="#/l/${l.id}">${l.n}. ${l.title} →</a>`)
+          .join("")}</div>`
+      : "") +
+    `<div class="post-next-col"><span class="pn-k">Try it yourself</span>
+      <a class="pn-link" href="${STUDIO_URL}" target="_blank" rel="noopener">Open PacketCruise Studio ↗</a>
+      <a class="pn-link" href="${BENCH_URL}" target="_blank" rel="noopener">View PacketCruise Bench on GitHub ↗</a>
+    </div>`;
+  wrap.append(next);
+
+  const back = document.createElement("a");
+  back.className = "back-link";
+  back.href = "#/blog";
+  back.textContent = "← All notes";
+  wrap.append(back);
+
+  main.append(wrap);
+  document.title = `${post.title} · PacketCruise Notes`;
+}
+
+function markRoute(hash) {
+  const root = hash.replace(/^\//, "").split("/")[0];
+  document.querySelectorAll(".top-link[data-route], .sb-hub-link[data-route]").forEach((a) => {
+    a.classList.toggle("active", a.dataset.route === root);
+  });
+}
+
 /* ---------------- home ---------------- */
 function renderHome() {
   main.innerHTML = "";
@@ -248,9 +473,15 @@ function renderHome() {
   hero.innerHTML = `
     <div class="eyebrow">From a hub to a terabit fabric</div>
     <h1>Everything a switch does,<br>and the wall it <em>cannot</em> cross.</h1>
-    <p>Thirty-one steps from the voltage on a wire to a bufferless optical fabric.
+    <p>Thirty-seven steps from the voltage on a wire to a bufferless optical fabric.
        Each section exists because the one before it failed at something.
-       The last ten are the edge — and the bench where you test it.</p>`;
+       The last seventeen are the edge — the bench where you test it, prior art, and the commons beyond.</p>
+    <p class="hero-hub-line">New here? <a href="#/tools">See the PacketCruise toolkit</a> — learn the path, try experiments in Studio, or run GNS3 labs in Bench.</p>`;
+
+  const toolsSection = document.createElement("div");
+  toolsSection.innerHTML = homeToolsHtml();
+  const notesSection = document.createElement("div");
+  notesSection.innerHTML = homeNotesHtml();
 
   const spine = document.createElement("div");
   spine.className = "spine";
@@ -281,9 +512,10 @@ function renderHome() {
       <span class="nb-dir">Jump to the edge</span><span>The three walls →</span>
     </a>`;
 
-  wrap.append(hero, spine, cta);
+  wrap.append(hero, toolsSection, notesSection, spine, cta);
   main.append(wrap);
-  document.title = "Packet Cruise — from a hub to a terabit fabric";
+  document.title = "PacketCruise — learn networks by seeing packets move";
+  markRoute("/");
 }
 
 /* ---------------- lesson ---------------- */
@@ -610,6 +842,35 @@ function route() {
   if (hash === "/setup") {
     renderDoc(SETUP_DOC);
     renderSidebar(null);
+    markRoute(hash);
+    renderProgress();
+    closeNav();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (hash === "/tools") {
+    renderTools();
+    renderSidebar(null);
+    markRoute(hash);
+    renderProgress();
+    closeNav();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (hash === "/blog") {
+    renderBlogIndex();
+    renderSidebar(null);
+    markRoute(hash);
+    renderProgress();
+    closeNav();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const postMatch = hash.match(/^\/blog\/([\w-]+)$/);
+  if (postMatch && BLOG_BY_ID[postMatch[1]]) {
+    renderBlogPost(BLOG_BY_ID[postMatch[1]]);
+    renderSidebar(null);
+    markRoute(hash);
     renderProgress();
     closeNav();
     window.scrollTo(0, 0);
@@ -620,6 +881,7 @@ function route() {
     const lesson = byId[m[1]];
     renderLesson(lesson);
     renderSidebar(lesson.id);
+    markRoute(hash);
   } else {
     renderHome();
     renderSidebar(null);

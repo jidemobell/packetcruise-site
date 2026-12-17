@@ -4,6 +4,8 @@ import { BENCH_WIDGETS } from "./widgets-bench.js";
 import { VIS_WIDGETS } from "./widgets-vis.js";
 import { LAB_WIDGETS } from "./widgets-labs.js";
 import { L2_WIDGETS } from "./widgets-l2.js";
+import { journey } from "./widgets-journey.js";
+import { peering, rpkiCheck, edgeQueue, vantage } from "./widgets-research.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -705,6 +707,11 @@ export const WIDGETS = {
   walls,
   slots,
   checklist,
+  journey,
+  peering,
+  rpkiCheck,
+  edgeQueue,
+  vantage,
   ...BENCH_WIDGETS,
   ...VIS_WIDGETS,
   ...LAB_WIDGETS,

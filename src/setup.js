@@ -35,7 +35,7 @@ export const SETUP_DOC = {
       t: "table",
       head: ["Tool", "What it unlocks", "If missing"],
       rows: [
-        ["<code>tcpdump</code> <code>dig</code> <code>whois</code> <code>traceroute</code> <code>arp</code> <code>netstat</code> <code>ifconfig</code> <code>route</code> <code>curl</code>", "<b>10 of the 12 labs</b>", "Already on macOS"],
+        ["<code>tcpdump</code> <code>dig</code> <code>whois</code> <code>traceroute</code> <code>arp</code> <code>netstat</code> <code>ifconfig</code> <code>route</code> <code>curl</code>", "<b>Most of the labs</b>", "Already on macOS"],
         ["<code>tshark</code>", "Field output in the CAM lab (optional)", "<code>brew install --cask wireshark</code>"],
         ["<code>limactl</code> (Lima)", "<b>Queuing, VLANs</b>, and the real CAM bridge", "<code>brew install lima</code>"],
       ],

@@ -6,7 +6,8 @@
   "description": "From a hub to a bufferless terabit fabric — a twenty-step network engineering path.",
   "scripts": {
     "dev": "node server.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "build": "node -e \"console.log('packetcruise-site: static files only — no build step')\""
   },
   "engines": {
     "node": ">=18"
